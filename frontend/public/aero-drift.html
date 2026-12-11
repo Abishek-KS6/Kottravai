@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en" class="notr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#EC8961" />
+  <title>Aero Drift — Sneakers</title>
+  <style>
+    @font-face {
+      font-family: 'SG';
+      font-style: normal;
+      font-weight: 400 900;
+      font-display: block;
+      src: url('https://fonts.gstatic.com/s/schibstedgrotesk/v7/Jqz55SSPQuCQF3t8uOwiUL-taUTtap9Gayo.woff2') format('woff2');
+    }
+
+    @property --bgA { syntax: '<color>'; inherits: true; initial-value: #EC8961; }
+    @property --bgB { syntax: '<color>'; inherits: true; initial-value: #FBCDAA; }
+    @property --bgDeep { syntax: '<color>'; inherits: true; initial-value: #CD5C34; }
+    @property --glow { syntax: '<color>'; inherits: true; initial-value: #FFE2C8; }
+    @property --ink { syntax: '<color>'; inherits: true; initial-value: #2A1A14; }
+    @property --sub { syntax: '<color>'; inherits: true; initial-value: #5A3426; }
+    @property --esp { syntax: '<color>'; inherits: true; initial-value: #3A1D0E; }
+    @property --gold { syntax: '<color>'; inherits: true; initial-value: #F6A35C; }
+    @property --burnt { syntax: '<color>'; inherits: true; initial-value: #C2461A; }
+    @property --tip { syntax: '<color>'; inherits: true; initial-value: #FF8A3C; }
+    @property --pale { syntax: '<color>'; inherits: true; initial-value: #FCE4D4; }
+    @property --sh { syntax: '<color>'; inherits: true; initial-value: #78280E; }
+    @property --disc { syntax: '<color>'; inherits: true; initial-value: #F4E9E2; }
+    @property --keyInk { syntax: '<color>'; inherits: true; initial-value: #2A1A14; }
+    @property --hexS { syntax: '<color>'; inherits: true; initial-value: #3A1D0E; }
+
+    :root {
+      --u: min(100vw / 1440, 100vh / 900);
+      --gk: 1;
+      transition:
+        --bgA 1.1s cubic-bezier(.45,0,.25,1),
+        --bgB 1.1s cubic-bezier(.45,0,.25,1),
+        --bgDeep 1.1s cubic-bezier(.45,0,.25,1),
+        --glow 1.1s cubic-bezier(.45,0,.25,1),
+        --ink 1.1s cubic-bezier(.45,0,.25,1),
+        --sub 1.1s cubic-bezier(.45,0,.25,1),
+        --esp 1.1s cubic-bezier(.45,0,.25,1),
+        --gold 1.1s cubic-bezier(.45,0,.25,1),
+        --burnt 1.1s cubic-bezier(.45,0,.25,1),
+        --tip 1.1s cubic-bezier(.45,0,.25,1),
+        --pale 1.1s cubic-bezier(.45,0,.25,1),
+        --sh 1.1s cubic-bezier(.45,0,.25,1),
+        --disc 1.1s cubic-bezier(.45,0,.25,1),
+        --keyInk 1.1s cubic-bezier(.45,0,.25,1),
+        --hexS 1.1s cubic-bezier(.45,0,.25,1);
+    }
+
+    :root.notr { transition: none !important; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'SG', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      color: var(--ink);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(60% 38% at 50% 0%, color-mix(in srgb, var(--bgDeep) 28%, transparent), color-mix(in srgb, var(--bgDeep) 0%, transparent) 70%),
+        radial-gradient(75% 22% at 50% 60%, color-mix(in srgb, var(--glow) 55%, transparent), color-mix(in srgb, var(--glow) 0%, transparent) 75%),
+        linear-gradient(180deg, var(--bgA) 0%, color-mix(in oklab, var(--bgA) 88%, var(--bgB)) 22%, color-mix(in oklab, var(--bgA) 60%, var(--bgB)) 40%,
+          color-mix(in oklab, var(--bgA) 18%, var(--bgB)) 52%, var(--bgB) 58%, color-mix(in oklab, var(--bgA) 35%, var(--bgB)) 68%,
+          color-mix(in oklab, var(--bgA) 75%, var(--bgB)) 82%, color-mix(in oklab, var(--bgA) 92%, var(--bgDeep)) 100%);
+    }
+
+    .c, .tl, .tr, .bl, .br, .bc { position: absolute; }
+    .c  { left: calc(50% + (var(--x) - 720) * var(--u)); top: calc(50% + (var(--y) - 450) * var(--u)); transform: translate(-50%, -50%); }
+    .tl { left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); }
+    .tr { right: calc((1440 - var(--x)) * var(--u)); top: calc(var(--y) * var(--u)); }
+    .bl { left: calc(var(--x) * var(--u)); bottom: calc((900 - var(--y)) * var(--u)); }
+    .br { right: calc((1440 - var(--x)) * var(--u)); bottom: calc((900 - var(--y)) * var(--u)); }
+    .bc { left: calc(50% + (var(--x) - 720) * var(--u)); bottom: calc((900 - var(--y)) * var(--u)); transform: translateX(-50%); }
+
+    .px { will-change: translate; }
+
+    .hexBox {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--keyInk);
+      flex-shrink: 0;
+    }
+
+    svg.hx {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 calc(2.5 * var(--u)) 0 color-mix(in srgb, var(--tip) 55%, transparent));
+      pointer-events: none;
+    }
+
+    .fit {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .fit img {
+      position: absolute;
+      max-width: none;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* 1. Account */
+    .acct {
+      --x: 55; --y: 24;
+      display: flex;
+      align-items: flex-start;
+      gap: calc(16 * var(--u));
+      z-index: 5;
+    }
+    .acct .hexBox { width: calc(70 * var(--u)); height: calc(78 * var(--u)); }
+    .acct .avWrap { position: relative; width: 62%; transform: translateY(calc(2 * var(--u))); z-index: 1; }
+    .acct .ptsLbl { font-size: calc(16.5 * var(--u)); font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; margin-top: calc(10 * var(--u)); }
+    .acct .ptsVal { font-size: calc(23 * var(--u)); font-weight: 800; line-height: 1.15; }
+    .goldPill {
+      margin-left: calc(16 * var(--u));
+      margin-top: calc(16 * var(--u));
+      background: var(--esp);
+      color: var(--gold);
+      font-size: calc(14.5 * var(--u));
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: calc(5 * var(--u)) calc(13 * var(--u));
+      border-radius: calc(9 * var(--u));
+      box-shadow: 0 calc(2.5 * var(--u)) 0 color-mix(in srgb, var(--tip) 60%, transparent);
+    }
+
+    /* 2. Product panel */
+    .prod {
+      --x: 1388; --y: 26;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      z-index: 5;
+    }
+    .prodTitle {
+      font-size: calc(38 * var(--u));
+      font-weight: 900;
+      letter-spacing: -0.005em;
+      color: var(--pale);
+      line-height: 1;
+    }
+    .prodList {
+      margin-top: calc(26 * var(--u));
+      width: calc(240 * var(--u));
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .headRow {
+      display: flex;
+      align-items: center;
+      gap: calc(14 * var(--u));
+      margin-bottom: calc(6 * var(--u));
+    }
+    .headRow .hexBox { width: calc(64 * var(--u)); height: calc(71 * var(--u)); font-size: calc(19 * var(--u)); font-weight: 800; }
+    .mask { display: inline-block; overflow: hidden; vertical-align: bottom; }
+    .mask > span { display: inline-block; }
+    .mName { font-size: calc(25 * var(--u)); font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; }
+    .mSub { font-size: calc(12 * var(--u)); font-weight: 600; letter-spacing: 0.16em; color: var(--sub); margin-top: calc(3 * var(--u)); text-transform: uppercase; }
+    .featRow {
+      display: flex;
+      align-items: center;
+      gap: calc(14 * var(--u));
+      padding-left: calc(42 * var(--u));
+      margin-top: calc(-4 * var(--u));
+    }
+    .featRow .hexBox { width: calc(58 * var(--u)); height: calc(64 * var(--u)); }
+    .featRow svg.ico { position: relative; z-index: 1; width: 42%; height: 42%; color: var(--keyInk); }
+    .fTitle { font-size: calc(17.5 * var(--u)); font-weight: 700; line-height: 1.15; }
+    .fSub { font-size: calc(12 * var(--u)); font-weight: 600; letter-spacing: 0.16em; color: var(--sub); text-transform: uppercase; }
+
+    /* 3. Giant name */
+    .giant {
+      --x: 700; --y: 372;
+      font-size: calc(175 * var(--u) * var(--gk));
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      color: #fff;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .giant .w {
+      display: inline-flex;
+      overflow: hidden;
+      padding: 0 0.02em 0.06em;
+      margin-bottom: -0.06em;
+    }
+    .giant .ch { display: inline-block; will-change: transform; }
+    .giant .gap { width: 1.1em; flex-shrink: 0; }
+
+    /* 4. Shadow */
+    .shadow {
+      --x: 700; --y: 556;
+      width: calc(430 * var(--u));
+      height: calc(34 * var(--u));
+      border-radius: 50%;
+      z-index: 1;
+      filter: blur(calc(3 * var(--u)));
+      background: radial-gradient(ellipse at center,
+        color-mix(in srgb, var(--sh) 34%, transparent) 0%,
+        color-mix(in srgb, var(--sh) 12%, transparent) 60%,
+        transparent 100%);
+      pointer-events: none;
+    }
+
+    /* 5. Shoe */
+    .shoeWrap {
+      --x: 695; --y: 362;
+      --sw: calc(452 * var(--u));
+      width: var(--sw);
+      height: calc(var(--sw) / var(--boxAr, 1.5));
+      z-index: 2;
+      perspective: calc(1400 * var(--u));
+      pointer-events: none;
+    }
+    .shoeFloat {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .shoe {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    .shoe.active { opacity: 1; }
+    .shoe .fit { position: absolute; }
+
+    /* 6. Selector */
+    .sel {
+      --x: 720; --y: 604;
+      display: flex;
+      align-items: center;
+      gap: calc(26 * var(--u));
+      z-index: 3;
+    }
+    .arr {
+      width: calc(38 * var(--u));
+      height: calc(38 * var(--u));
+      border-radius: 50%;
+      border: 0;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      color: var(--keyInk);
+      box-shadow: 0 calc(4 * var(--u)) calc(14 * var(--u)) color-mix(in srgb, var(--sh) 16%, transparent);
+      transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+    }
+    .arr:hover { transform: scale(1.1); }
+    .arr svg { width: 42%; height: 42%; }
+
+    .rail {
+      width: calc((7 * 82 + 6 * 22 + 2 * 18) * var(--u));
+      padding: calc(64 * var(--u)) calc(18 * var(--u)) calc(52 * var(--u));
+      margin: calc(-64 * var(--u)) calc(-18 * var(--u)) calc(-52 * var(--u));
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 calc(18 * var(--u)), #000 calc(100% - 18 * var(--u)), transparent);
+      mask-image: linear-gradient(90deg, transparent 0, #000 calc(18 * var(--u)), #000 calc(100% - 18 * var(--u)), transparent);
+    }
+    .track {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: calc(22 * var(--u));
+      width: max-content;
+      transition: transform 0.9s cubic-bezier(.22,1,.36,1);
+    }
+    .pill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: calc(82 * var(--u));
+      height: calc(126 * var(--u));
+      margin-top: calc(-71 * var(--u));
+      border-radius: calc(41 * var(--u));
+      background: #fff;
+      box-shadow: 0 calc(8 * var(--u)) calc(22 * var(--u)) color-mix(in srgb, var(--sh) 18%, transparent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: calc(16 * var(--u));
+      pointer-events: none;
+    }
+    .pillGlyph {
+      width: calc(30 * var(--u));
+      height: calc(30 * var(--u));
+      border-radius: 50%;
+      background: var(--esp);
+      display: grid;
+      place-items: center;
+    }
+    .pillGlyph::after {
+      content: '';
+      width: calc(12 * var(--u));
+      height: calc(12 * var(--u));
+      border-radius: 50%;
+      border: calc(3.4 * var(--u)) solid var(--gold);
+    }
+    .pillLbl {
+      position: absolute;
+      top: calc(100% + 7 * var(--u));
+      font-size: calc(18 * var(--u));
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .thumb {
+      position: relative;
+      width: calc(82 * var(--u));
+      height: calc(82 * var(--u));
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      z-index: 1;
+      transition: transform 0.7s cubic-bezier(.22,1,.36,1);
+    }
+    .thumb .disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--disc);
+      border: calc(5 * var(--u)) solid #fff;
+      box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) color-mix(in srgb, var(--sh) 16%, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.45s cubic-bezier(.34,1.56,.64,1), box-shadow 0.45s ease;
+    }
+    .thumb:hover .disc { transform: scale(1.07); }
+    .thumb .tWrap { width: 84%; }
+    .thumb .dot {
+      position: absolute;
+      left: 50%;
+      top: calc(-15 * var(--u));
+      transform: translateX(-50%);
+      width: calc(9 * var(--u));
+      height: calc(9 * var(--u));
+      border-radius: 50%;
+      background: var(--burnt);
+      box-shadow: 0 0 0 calc(3 * var(--u)) rgba(255,255,255,0.75);
+      transition: opacity 0.3s ease;
+    }
+    .thumb.sel { transform: translateY(calc(-31 * var(--u))); }
+    .thumb.sel .disc { transform: scale(0.88); box-shadow: none; }
+    .thumb.sel .dot { opacity: 0; }
+
+    /* 7. Description */
+    .desc {
+      --x: 56; --y: 750;
+      font-size: calc(16.5 * var(--u));
+      line-height: 1.36;
+      font-weight: 500;
+      z-index: 5;
+    }
+
+    /* 8. Shipping */
+    .ship {
+      --x: 513; --y: 836;
+      display: flex;
+      align-items: center;
+      gap: calc(12 * var(--u));
+      z-index: 5;
+    }
+    .cubeBox {
+      position: relative;
+      width: calc(46 * var(--u));
+      height: calc(48 * var(--u));
+      display: grid;
+      place-items: center;
+    }
+    .cubeBox::after {
+      content: '';
+      position: absolute;
+      right: calc(-4 * var(--u));
+      width: calc(6 * var(--u));
+      height: calc(6 * var(--u));
+      background: #fff;
+      transform: rotate(45deg);
+    }
+    .bar {
+      position: relative;
+      width: calc(228 * var(--u));
+      height: calc(38 * var(--u));
+      border-radius: calc(19 * var(--u));
+      background: #fff;
+      padding: calc(3 * var(--u));
+      box-shadow: 0 calc(4 * var(--u)) calc(14 * var(--u)) color-mix(in srgb, var(--sh) 14%, transparent);
+    }
+    .barFill {
+      position: relative;
+      height: 100%;
+      width: 92.8%;
+      border-radius: calc(16 * var(--u));
+      background: var(--esp);
+      overflow: hidden;
+      transition: width 1s cubic-bezier(.22,1,.36,1);
+    }
+    .barFill::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: calc(18 * var(--u));
+      background: var(--tip);
+      border-radius: 0 calc(16 * var(--u)) calc(16 * var(--u)) 0;
+    }
+    .barTxt {
+      position: absolute;
+      right: calc(44 * var(--u));
+      top: 50%;
+      transform: translateY(-50%);
+      color: #fff;
+      font-size: calc(17 * var(--u));
+      font-weight: 800;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .barTxt .goal { color: var(--tip); }
+    .shipLbl {
+      display: flex;
+      align-items: center;
+      gap: calc(7 * var(--u));
+      font-size: calc(16 * var(--u));
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* 9. Actions */
+    .act {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(10 * var(--u));
+      font-size: calc(17 * var(--u));
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      color: var(--ink);
+      z-index: 5;
+    }
+    .actKey {
+      position: relative;
+      width: calc(36 * var(--u));
+      height: calc(36 * var(--u));
+      border-radius: 50%;
+      background: #fff;
+      color: var(--keyInk);
+      font-size: calc(18 * var(--u));
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 calc(3 * var(--u)) calc(10 * var(--u)) color-mix(in srgb, var(--sh) 14%, transparent);
+      transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+    }
+    .act:hover .actKey { transform: scale(1.1); }
+    .badge {
+      position: absolute;
+      top: calc(-5 * var(--u));
+      right: calc(-5 * var(--u));
+      min-width: calc(18 * var(--u));
+      height: calc(18 * var(--u));
+      padding: 0 calc(4 * var(--u));
+      border-radius: 999px;
+      background: var(--burnt);
+      color: #fff;
+      font-size: calc(11 * var(--u));
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      transform: scale(0);
+    }
+
+    .actX { --x: 56; --y: 832; }
+    .actY { --x: 1022; --y: 832; }
+    .actB { --x: 1388; --y: 832; }
+
+    /* Pre-intro */
+    .pre .giant .ch { transform: translateY(105%); }
+    .pre .shoeWrap, .pre .shadow, .pre .acct, .pre .prodTitle, .pre .headRow, .pre .featRow, .pre .desc, .pre .ship, .pre .act, .pre .arr, .pre .thumb, .pre .pill {
+      opacity: 0;
+    }
+
+    .flyer {
+      position: fixed;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .heroBox { display: contents; }
+
+    /* Small screens & portrait */
+    @media (max-width: 820px), (max-aspect-ratio: 1/1) {
+      :root { --u: min(100vw / 430, 100svh / 860); }
+      body { overflow: auto; }
+      .stage {
+        position: relative;
+        min-height: 100svh;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto calc(330 * var(--u)) auto auto auto auto;
+        padding: calc(20 * var(--u)) calc(20 * var(--u)) calc(26 * var(--u));
+        row-gap: calc(10 * var(--u));
+      }
+      .c, .tl, .tr, .bl, .br, .bc {
+        position: relative;
+        left: auto; right: auto; top: auto; bottom: auto;
+        transform: none;
+      }
+      .prod { align-items: flex-start; }
+      .prodTitle { font-size: calc(20 * var(--u)); }
+      .prodList {
+        margin-top: calc(10 * var(--u));
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: calc(8 * var(--u));
+      }
+      .headRow { grid-column: 1 / -1; }
+      .featRow { padding-left: 0; margin-top: 0; }
+      .heroBox {
+        display: block;
+        position: relative;
+        width: 100%;
+        height: 100%;
+      }
+      .heroBox .giant {
+        position: absolute;
+        left: 50%; top: 44%;
+        transform: translate(-50%, -50%);
+        font-size: calc(74 * var(--u) * var(--gk));
+      }
+      .heroBox .shoeWrap {
+        position: absolute;
+        left: 50%; top: 47%;
+        transform: translate(-50%, -50%);
+        --sw: calc(330 * var(--u));
+      }
+      .heroBox .shadow {
+        position: absolute;
+        left: 50%; top: 88%;
+        transform: translate(-50%, -50%);
+        width: calc(300 * var(--u));
+      }
+      .sel { justify-content: center; margin-top: calc(36 * var(--u)); gap: calc(10 * var(--u)); }
+      .rail {
+        width: calc((5 * 46 + 4 * 8 + 2 * 12) * var(--u));
+        padding: calc(44 * var(--u)) calc(12 * var(--u)) calc(36 * var(--u));
+        margin: calc(-44 * var(--u)) calc(-12 * var(--u)) calc(-36 * var(--u));
+      }
+      .track { gap: calc(8 * var(--u)); }
+      .thumb { width: calc(46 * var(--u)); height: calc(46 * var(--u)); }
+      .thumb.sel { transform: translateY(calc(-17 * var(--u))); }
+      .pill { width: calc(46 * var(--u)); height: calc(84 * var(--u)); margin-top: calc(-46 * var(--u)); }
+      .bar { width: calc(200 * var(--u)); }
+      .actRow {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :root, .track, .thumb, .thumb .disc, .arr, .actKey, .barFill { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <symbol id="hexS" viewBox="0 0 100 112">
+        <path d="M50 5 L93 30 L93 82 L50 107 L7 82 L7 30 Z" fill="#fff" stroke="var(--hexS)" stroke-width="8" stroke-linejoin="round" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <main class="stage pre" id="stage">
+    <!-- 1. Account -->
+    <section class="acct tl px" data-d="8">
+      <div class="hexBox">
+        <svg class="hx"><use href="#hexS" /></svg>
+        <div class="avWrap" id="avatar"></div>
+      </div>
+      <div>
+        <div class="ptsLbl">Member points</div>
+        <div class="ptsVal">2,230</div>
+      </div>
+      <div class="goldPill">GOLD</div>
+    </section>
+
+    <!-- 2. Product Panel -->
+    <aside class="prod tr px" data-d="8">
+      <div class="prodTitle">SNEAKERS</div>
+      <div class="prodList">
+        <div class="headRow">
+          <div class="hexBox">
+            <svg class="hx"><use href="#hexS" /></svg>
+            <span class="mask"><span id="pNum">06</span></span>
+          </div>
+          <div>
+            <div class="mName"><span class="mask"><span id="pName">Aero Drift</span></span></div>
+            <div class="mSub"><span class="mask"><span id="pSub">RUNNING · EMBER</span></span></div>
+          </div>
+        </div>
+        <div class="featRow">
+          <div class="hexBox">
+            <svg class="hx"><use href="#hexS" /></svg>
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+            </svg>
+          </div>
+          <div>
+            <div class="fTitle">Plushfoam sole</div>
+            <div class="fSub">CUSHION</div>
+          </div>
+        </div>
+        <div class="featRow">
+          <div class="hexBox">
+            <svg class="hx"><use href="#hexS" /></svg>
+            <svg class="ico" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="5" r="1.6" /><circle cx="7.5" cy="8.5" r="1.6" /><circle cx="12" cy="8.5" r="1.6" /><circle cx="16.5" cy="8.5" r="1.6" />
+              <circle cx="5" cy="12" r="1.6" /><circle cx="9.5" cy="12" r="1.6" /><circle cx="14.5" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" />
+              <circle cx="7.5" cy="15.5" r="1.6" /><circle cx="12" cy="15.5" r="1.6" /><circle cx="16.5" cy="15.5" r="1.6" />
+              <circle cx="10" cy="19" r="1.6" /><circle cx="14" cy="19" r="1.6" />
+            </svg>
+          </div>
+          <div>
+            <div class="fTitle">Breathable knit</div>
+            <div class="fSub">UPPER</div>
+          </div>
+        </div>
+        <div class="featRow">
+          <div class="hexBox">
+            <svg class="hx"><use href="#hexS" /></svg>
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+            </svg>
+          </div>
+          <div>
+            <div class="fTitle">Recycled laces</div>
+            <div class="fSub">ECO</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 3, 4, 5. Hero Box -->
+    <div class="heroBox">
+      <div class="giant c px" data-d="14" id="giant"></div>
+      <div class="shadow c" id="shadow"></div>
+      <div class="shoeWrap c" id="shoeWrap">
+        <div class="shoeFloat" id="shoeFloat"></div>
+      </div>
+    </div>
+
+    <!-- 6. Selector -->
+    <section class="sel c px" data-d="5">
+      <button class="arr" id="prevBtn" aria-label="Previous sneaker">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+      </button>
+      <div class="rail" id="rail">
+        <div class="track" id="track">
+          <div class="pill" id="pill">
+            <div class="pillGlyph"></div>
+            <span class="pillLbl">Select</span>
+          </div>
+        </div>
+      </div>
+      <button class="arr" id="nextBtn" aria-label="Next sneaker">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+      </button>
+    </section>
+
+    <!-- 7. Description -->
+    <p class="desc bl px" data-d="6">
+      Featherlight knit upper on a sculpted foam sole.<br />
+      Built for long runs and everyday city miles.
+    </p>
+
+    <!-- 8. Shipping -->
+    <div class="ship bc px" data-d="6">
+      <div class="cubeBox">
+        <svg class="hx"><use href="#hexS" /></svg>
+        <svg style="position:relative;z-index:1;width:54%;height:54%" viewBox="0 0 24 24" fill="var(--esp)" stroke="var(--gold)" stroke-width="1.6" stroke-linejoin="round">
+          <path d="M12 2l8.5 4.9v9.8L12 21.6l-8.5-4.9V6.9L12 2z" />
+          <path d="M12 21.6V11.8M12 11.8L20.5 6.9M12 11.8L3.5 6.9" fill="none" />
+        </svg>
+      </div>
+      <div class="bar">
+        <div class="barFill" id="barFill"></div>
+        <div class="barTxt"><span id="shipSub">$132</span> / <span class="goal">$150</span></div>
+      </div>
+      <div class="shipLbl">
+        <svg style="width:calc(18*var(--u));height:calc(18*var(--u))" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+          <path d="M15 18H9" />
+          <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+          <circle cx="17" cy="18" r="2" /><circle cx="7" cy="18" r="2" />
+        </svg>
+        <span id="shipTxt">free shipping</span>
+      </div>
+    </div>
+
+    <!-- 9. Actions -->
+    <div class="actRow">
+      <button class="act actX bl px" data-d="6" type="button">
+        <span class="actKey">X</span>
+        <span>Size guide</span>
+      </button>
+      <button class="act actY bc px" data-d="6" type="button">
+        <span class="actKey">Y</span>
+        <span>Wishlist</span>
+      </button>
+      <button class="act actB br px" data-d="6" id="bagBtn" type="button">
+        <span class="actKey" id="bagKey">B<span class="badge" id="badge">0</span></span>
+        <span>Add to bag &nbsp;$140</span>
+      </button>
+    </div>
+  </main>
+
+  <script>
+    const THEMES = {
+      Glacier:   { bgA:'#9AA8BD', bgB:'#E2E8F1', bgDeep:'#6F7F99', glow:'#F2F6FB', ink:'#1E2A44', sub:'#3E4E6A', esp:'#1E2A44', gold:'#A9C3E6', burnt:'#5E7690', tip:'#7FA6D6', pale:'#EEF2F8', sh:'#1E2A44', disc:'#EAF0F7', keyInk:'#1E2A44', hexS:'#1E2A44' },
+      Aqua:      { bgA:'#7DB4D6', bgB:'#DDEFF8', bgDeep:'#4C8DB8', glow:'#F0FAFF', ink:'#12304A', sub:'#2D5470', esp:'#12304A', gold:'#6FE0DE', burnt:'#1E6E74', tip:'#3CC1C0', pale:'#EAF6FC', sh:'#12304A', disc:'#E6F4FA', keyInk:'#12304A', hexS:'#12304A' },
+      Olive:     { bgA:'#BFAF78', bgB:'#EFE6C6', bgDeep:'#9A8A50', glow:'#FBF6E2', ink:'#33300F', sub:'#57532A', esp:'#33300F', gold:'#D9D08A', burnt:'#5F6A2E', tip:'#A3B04E', pale:'#F8F3DE', sh:'#3D3510', disc:'#F3EEDB', keyInk:'#33300F', hexS:'#33300F' },
+      Volt:      { bgA:'#2B2D2A', bgB:'#4A4D47', bgDeep:'#1A1B19', glow:'#5E625A', ink:'#F1F0E6', sub:'#B9BBAE', esp:'#1E1E1E', gold:'#C8F04A', burnt:'#C8F04A', tip:'#C8F04A', pale:'#E4F5A8', sh:'#000000', disc:'#ECEDE6', keyInk:'#1E1E1E', hexS:'#C8F04A' },
+      Sandstone: { bgA:'#D2A47A', bgB:'#F4DEC4', bgDeep:'#B07E52', glow:'#FFF0DE', ink:'#3B2416', sub:'#6A4630', esp:'#3B2416', gold:'#E8BE8C', burnt:'#7A4A2A', tip:'#C98A55', pale:'#FBEBDA', sh:'#5A3418', disc:'#F6ECE2', keyInk:'#3B2416', hexS:'#3B2416' },
+      Ember:     { bgA:'#EC8961', bgB:'#FBCDAA', bgDeep:'#CD5C34', glow:'#FFE2C8', ink:'#2A1A14', sub:'#5A3426', esp:'#3A1D0E', gold:'#F6A35C', burnt:'#C2461A', tip:'#FF8A3C', pale:'#FCE4D4', sh:'#78280E', disc:'#F4E9E2', keyInk:'#2A1A14', hexS:'#3A1D0E' },
+      Coral:     { bgA:'#E9705F', bgB:'#FCCBC0', bgDeep:'#C94A3C', glow:'#FFE4DC', ink:'#4A1410', sub:'#7A2C24', esp:'#4A1410', gold:'#FF9C88', burnt:'#B8322A', tip:'#FF6F5B', pale:'#FDE3DC', sh:'#7A1E14', disc:'#FAEAE6', keyInk:'#4A1410', hexS:'#4A1410' },
+      Rose:      { bgA:'#E99CB1', bgB:'#FBDDE6', bgDeep:'#CC6F8A', glow:'#FFF0F4', ink:'#4A1626', sub:'#7A3A4E', esp:'#4A1626', gold:'#F7A9BE', burnt:'#D0607A', tip:'#E57D98', pale:'#FDEAF0', sh:'#6E2238', disc:'#FBEFF3', keyInk:'#4A1626', hexS:'#4A1626' },
+      Burgundy:  { bgA:'#B5586B', bgB:'#EDB5C0', bgDeep:'#8E3446', glow:'#F8DDE3', ink:'#3A0E18', sub:'#5E2232', esp:'#3A0E18', gold:'#F3C3C8', burnt:'#6E1F2E', tip:'#D9707F', pale:'#F6DCE1', sh:'#4A0E1C', disc:'#F6E8EB', keyInk:'#3A0E18', hexS:'#3A0E18' },
+      Lavender:  { bgA:'#AA97DD', bgB:'#E8DFF8', bgDeep:'#8670C4', glow:'#F6F1FF', ink:'#2A1E52', sub:'#4C3E7A', esp:'#2A1E52', gold:'#C9B8F2', burnt:'#6A4FB8', tip:'#9A80E0', pale:'#F1ECFC', sh:'#2A1E52', disc:'#F1ECFA', keyInk:'#2A1E52', hexS:'#2A1E52' },
+      Navy:      { bgA:'#22305E', bgB:'#3E5191', bgDeep:'#141D3E', glow:'#5468A8', ink:'#F4EFE2', sub:'#B9C0D8', esp:'#1D2C5A', gold:'#F4C430', burnt:'#F4C430', tip:'#F4C430', pale:'#F4D35E', sh:'#05091A', disc:'#E9ECF4', keyInk:'#1D2C5A', hexS:'#F4C430' },
+      Panda:     { bgA:'#A9A9A9', bgB:'#EFEFEF', bgDeep:'#858585', glow:'#FFFFFF', ink:'#151515', sub:'#444444', esp:'#151515', gold:'#E6E6E6', burnt:'#151515', tip:'#5A5A5A', pale:'#F4F4F4', sh:'#111111', disc:'#F2F2F2', keyInk:'#151515', hexS:'#151515' }
+    };
+
+    const S1 = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261206_111544_6033edfa-72b6-4565-bea5-98af606a7577.png';
+    const S2 = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261206_071531_25726926-dfbe-42fd-9a1b-4d359b7cbfd6.png';
+    const S3 = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261206_064931_d6df0d15-119a-4b3c-92ab-fa3f5edaa476.png';
+
+    const SHOES = [
+      { id:'01', theme:'Glacier',   name:'Polar Glide', dot:false, w:3504, h:2336, bbox:[0.3516,0.0582,0.6364,0.4401], url:S1 },
+      { id:'02', theme:'Aqua',      name:'Wave Shift',  dot:true,  w:3504, h:2336, bbox:[0.6815,0.5214,0.9823,0.9264], url:S2 },
+      { id:'03', theme:'Olive',     name:'Moss Trail',  dot:false, w:3504, h:2336, bbox:[0.3482,0.0539,0.6501,0.4572], url:S2 },
+      { id:'04', theme:'Volt',      name:'Volt Surge',  dot:false, w:2048, h:1360, bbox:[0.1660,0.0824,0.8320,0.9294], url:S3 },
+      { id:'05', theme:'Sandstone', name:'Dune Pacer',  dot:false, w:3504, h:2336, bbox:[0.0160,0.0557,0.3168,0.4572], url:S2 },
+      { id:'06', theme:'Ember',     name:'Aero Drift',  dot:false, w:3504, h:2336, bbox:[0.0297,0.0591,0.3162,0.4392], url:S1 },
+      { id:'07', theme:'Coral',     name:'Reef Dash',   dot:true,  w:3504, h:2336, bbox:[0.0291,0.5248,0.3162,0.9084], url:S1 },
+      { id:'08', theme:'Rose',      name:'Bloom Rise',  dot:true,  w:3504, h:2336, bbox:[0.3482,0.5214,0.6501,0.9255], url:S2 },
+      { id:'09', theme:'Burgundy',  name:'Ruby Pulse',  dot:false, w:3504, h:2336, bbox:[0.6809,0.0539,0.9823,0.4572], url:S2 },
+      { id:'10', theme:'Lavender',  name:'Lilac Float', dot:false, w:3504, h:2336, bbox:[0.6747,0.0591,0.9623,0.4401], url:S1 },
+      { id:'11', theme:'Navy',      name:'Dusk Racer',  dot:false, w:3504, h:2336, bbox:[0.3527,0.5240,0.6364,0.9092], url:S1 },
+      { id:'12', theme:'Panda',     name:'Mono Flux',   dot:true,  w:3504, h:2336, bbox:[0.0160,0.5231,0.3168,0.9264], url:S2 }
+    ];
+
+    const proxy = (u, w) => `https://images.higgs.ai/?default=1&output=webp&url=${encodeURIComponent(u)}&w=${w}&q=85`;
+    const shoeAr = s => ((s.bbox[2] - s.bbox[0]) * s.w) / ((s.bbox[3] - s.bbox[1]) * s.h);
+    const boxAr = Math.max(...SHOES.map(shoeAr));
+    document.documentElement.style.setProperty('--boxAr', boxAr);
+
+    function fitImg(shoe, reqW, containerAr) {
+      const [x0, y0, x1, y1] = shoe.bbox;
+      const bw = x1 - x0, bh = y1 - y0;
+      const ar = shoeAr(shoe);
+      const wrap = document.createElement('div');
+      wrap.className = 'fit';
+      if (containerAr) {
+        if (ar >= containerAr) {
+          const hPct = (containerAr / ar) * 100;
+          wrap.style.width = '100%';
+          wrap.style.height = hPct + '%';
+          wrap.style.top = (100 - hPct) + '%';
+          wrap.style.left = '0';
+        } else {
+          const wPct = (ar / containerAr) * 100;
+          wrap.style.height = '100%';
+          wrap.style.width = wPct + '%';
+          wrap.style.left = ((100 - wPct) / 2) + '%';
+          wrap.style.top = '0';
+        }
+      } else {
+        wrap.style.paddingTop = (100 / ar) + '%';
+      }
+      const img = document.createElement('img');
+      img.src = proxy(shoe.url, reqW);
+      img.alt = shoe.name;
+      img.style.width = (100 / bw) + '%';
+      img.style.height = (100 / bh) + '%';
+      img.style.left = (-x0 / bw * 100) + '%';
+      img.style.top = (-y0 / bh * 100) + '%';
+      wrap.appendChild(img);
+      return wrap;
+    }
+
+    const stage = document.getElementById('stage');
+    const shoeFloat = document.getElementById('shoeFloat');
+    const track = document.getElementById('track');
+    const rail = document.getElementById('rail');
+    const pill = document.getElementById('pill');
+    const giant = document.getElementById('giant');
+    const avatar = document.getElementById('avatar');
+    const shadow = document.getElementById('shadow');
+    const pNum = document.getElementById('pNum');
+    const pName = document.getElementById('pName');
+    const pSub = document.getElementById('pSub');
+
+    const shoeEls = SHOES.map((s, i) => {
+      const d = document.createElement('div');
+      d.className = 'shoe' + (i === 5 ? ' active' : '');
+      d.appendChild(fitImg(s, s.w === 3504 ? 3504 : 1600, boxAr));
+      shoeFloat.appendChild(d);
+      return d;
+    });
+
+    const thumbEls = SHOES.map((s, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'thumb' + (i === 5 ? ' sel' : '');
+      b.setAttribute('aria-label', s.name);
+      if (s.dot) {
+        const dot = document.createElement('span');
+        dot.className = 'dot';
+        b.appendChild(dot);
+      }
+      const disc = document.createElement('div');
+      disc.className = 'disc';
+      const tw = document.createElement('div');
+      tw.className = 'tWrap';
+      tw.appendChild(fitImg(s, s.w === 3504 ? 1600 : 420, null));
+      disc.appendChild(tw);
+      b.appendChild(disc);
+      b.addEventListener('click', () => { stopAuto(); go(i); });
+      track.appendChild(b);
+      return b;
+    });
+
+    function setTheme(name) {
+      const t = THEMES[name];
+      for (const [k, v] of Object.entries(t)) {
+        document.documentElement.style.setProperty('--' + k, v);
+      }
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', t.bgA);
+    }
+
+    function setAvatar(shoe) {
+      avatar.innerHTML = '';
+      avatar.appendChild(fitImg(shoe, shoe.w === 3504 ? 1600 : 420, null));
+    }
+
+    let refEm = 0;
+    function measureEm(text) {
+      const clone = document.createElement('div');
+      clone.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;font-size:100px;font-weight:900;letter-spacing:-0.05em;white-space:nowrap;display:flex;font-family:SG,system-ui,sans-serif;';
+      const [w1, w2] = text.split(' ');
+      clone.innerHTML = `<span>${w1}</span><span style="width:1.1em"></span><span>${w2}</span>`;
+      document.body.appendChild(clone);
+      const em = clone.getBoundingClientRect().width / 100;
+      clone.remove();
+      return em;
+    }
+
+    function buildGiant(text) {
+      giant.innerHTML = '';
+      const [w1, w2] = text.split(' ');
+      [w1, w2].forEach((word, wi) => {
+        if (wi === 1) {
+          const g = document.createElement('span');
+          g.className = 'gap';
+          giant.appendChild(g);
+        }
+        const w = document.createElement('span');
+        w.className = 'w';
+        for (const c of word) {
+          const ch = document.createElement('span');
+          ch.className = 'ch';
+          ch.textContent = c;
+          w.appendChild(ch);
+        }
+        giant.appendChild(w);
+      });
+      if (refEm) {
+        const curEm = measureEm(text);
+        document.documentElement.style.setProperty('--gk', Math.min(1, refEm / curEm));
+      }
+    }
+
+    function positionSelector(idx, animatePill = true) {
+      const t = thumbEls[idx];
+      const tc = t.offsetLeft + t.offsetWidth / 2;
+      const vw = rail.clientWidth;
+      const tw = track.scrollWidth;
+      const off = Math.max(0, Math.min(tc - vw / 2, tw - vw));
+      track.style.transform = `translateX(${-off}px)`;
+      const px = tc - pill.offsetWidth / 2;
+      if (animatePill && !reduced) {
+        pill.animate([{ transform: getComputedStyle(pill).transform }, { transform: `translateX(${px}px)` }], {
+          duration: 750,
+          easing: 'cubic-bezier(.22,1,.36,1)',
+          fill: 'forwards'
+        });
+      } else {
+        pill.style.transform = `translateX(${px}px)`;
+      }
+    }
+
+    let cur = 5;
+    let busy = false;
+    let queued = null;
+    let swapToken = 0;
+    let introDone = false;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function slideText(el, nextText) {
+      if (reduced) { el.textContent = nextText; return; }
+      el.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-100%)', opacity: 0 }], {
+        duration: 260, easing: 'ease-in', fill: 'forwards'
+      }).onfinish = () => {
+        el.textContent = nextText;
+        el.animate([{ transform: 'translateY(100%)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], {
+          duration: 420, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards'
+        });
+      };
+    }
+
+    function go(next) {
+      if (next < 0 || next >= SHOES.length || next === cur) return;
+      if (busy) { queued = next; return; }
+      busy = true;
+      const prev = cur;
+      const dir = next > prev ? 1 : -1;
+      cur = next;
+      const s = SHOES[cur];
+      const tok = ++swapToken;
+
+      setTheme(s.theme);
+      setAvatar(s);
+      document.title = `${s.name} — Sneakers`;
+      thumbEls[prev].classList.remove('sel');
+      thumbEls[cur].classList.add('sel');
+      positionSelector(cur, true);
+      slideText(pNum, s.id);
+      slideText(pName, s.name);
+      slideText(pSub, `RUNNING · ${s.theme.toUpperCase()}`);
+
+      if (reduced) {
+        shoeEls[prev].classList.remove('active');
+        shoeEls[cur].classList.add('active');
+        buildGiant(s.name);
+        busy = false;
+        return;
+      }
+
+      shadow.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 1100, easing: 'ease-in-out' });
+
+      const oldShoe = shoeEls[prev];
+      const newShoe = shoeEls[cur];
+      oldShoe.animate([
+        { transform: 'translateX(0) rotate(0deg)', opacity: 1 },
+        { transform: `translateX(${-dir * 34}%) rotate(${-dir * 7}deg)`, opacity: 0 }
+      ], { duration: 380, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' }).onfinish = () => {
+        oldShoe.classList.remove('active');
+      };
+
+      newShoe.classList.add('active');
+      newShoe.animate([
+        { transform: `translateX(${dir * 34}%) rotate(${dir * 7}deg)`, opacity: 0 },
+        { transform: 'translateX(0) rotate(0deg)', opacity: 1 }
+      ], { duration: 820, delay: 380, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' }).onfinish = () => {
+        busy = false;
+        if (queued !== null) { const q = queued; queued = null; go(q); }
+      };
+
+      const oldChars = [...giant.querySelectorAll('.ch')];
+      let lastAnim = null;
+      oldChars.forEach((ch, idx) => {
+        lastAnim = ch.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(105%)' }], {
+          duration: 320, delay: idx * 16, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards'
+        });
+      });
+      if (lastAnim) {
+        lastAnim.onfinish = () => {
+          if (tok !== swapToken) return;
+          buildGiant(s.name);
+          giant.querySelectorAll('.ch').forEach((ch, idx) => {
+            ch.animate([{ transform: 'translateY(105%)' }, { transform: 'translateY(0)' }], {
+              duration: 820, delay: idx * 34, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both'
+            });
+          });
+        };
+      }
+    }
+
+    // Autoplay
+    let autoTimer = null;
+    let autoStopped = false;
+    function startAuto() {
+      if (reduced || autoStopped) return;
+      autoTimer = setInterval(() => { go((cur + 1) % SHOES.length); }, 4200);
+    }
+    function stopAuto() {
+      autoStopped = true;
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => { stopAuto(); go(cur - 1); });
+    document.getElementById('nextBtn').addEventListener('click', () => { stopAuto(); go(cur + 1); });
+
+    // Wheel stepping (desktop only)
+    let wHist = [], wArmed = true, wLastT = 0, wLastDir = 0, wStepT = 0, wQ = 0, wQTimer = null;
+    function requestStep(dir) {
+      const now = performance.now();
+      if (now - wStepT >= 1200) {
+        wStepT = now;
+        go(cur + dir);
+      } else {
+        wQ = dir;
+        if (!wQTimer) {
+          wQTimer = setTimeout(() => {
+            wQTimer = null;
+            if (wQ) { const d = wQ; wQ = 0; wStepT = performance.now(); go(cur + d); }
+          }, 1200 - (now - wStepT));
+        }
+      }
+    }
+
+    const isSmall = () => matchMedia('(max-width:820px), (max-aspect-ratio:1/1)').matches;
+    window.addEventListener('wheel', e => {
+      if (isSmall()) return;
+      e.preventDefault();
+      stopAuto();
+      const mult = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1;
+      const dy = e.deltaY * mult, dx = e.deltaX * mult;
+      const raw = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
+      const a = Math.abs(raw);
+      if (!a) return;
+      const dir = Math.sign(raw);
+      const now = performance.now();
+      if (now - wLastT > 180 || dir !== wLastDir) { wHist = []; wArmed = true; }
+      wLastT = now; wLastDir = dir;
+      if (wHist.length && a < wHist[wHist.length - 1] * 0.97) wArmed = true;
+      const avg = wHist.length ? wHist.reduce((p, c) => p + c, 0) / wHist.length : 0;
+      if (wArmed && (wHist.length === 0 || a > avg * 1.35 + 2)) {
+        wArmed = false;
+        requestStep(dir);
+      } else if (wHist.length >= 2 && a >= avg * 0.98 && a >= 8 && now - wStepT >= 1200) {
+        requestStep(dir);
+      }
+      wHist.push(a);
+      if (wHist.length > 4) wHist.shift();
+    }, { passive: false });
+
+    // Keyboard & Touch
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') { stopAuto(); go(cur - 1); }
+      else if (e.key === 'ArrowRight') { stopAuto(); go(cur + 1); }
+      else if (e.key.toLowerCase() === 'b') { stopAuto(); addToBag(); }
+    });
+    let tx = 0, ty = 0;
+    window.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+    window.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - tx;
+      const dy = e.changedTouches[0].clientY - ty;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { stopAuto(); go(cur + (dx < 0 ? 1 : -1)); }
+    }, { passive: true });
+
+    // Add to bag
+    let bagCount = 0;
+    let subVal = 132;
+    const badge = document.getElementById('badge');
+    const bagKey = document.getElementById('bagKey');
+    const barFill = document.getElementById('barFill');
+    const shipSub = document.getElementById('shipSub');
+    const shipTxt = document.getElementById('shipTxt');
+
+    function addToBag() {
+      const wrapRect = document.getElementById('shoeWrap').getBoundingClientRect();
+      const keyRect = bagKey.getBoundingClientRect();
+      const flyer = document.createElement('div');
+      flyer.className = 'flyer';
+      flyer.style.left = wrapRect.left + 'px';
+      flyer.style.top = wrapRect.top + 'px';
+      flyer.style.width = wrapRect.width + 'px';
+      flyer.style.height = wrapRect.height + 'px';
+      const fImg = fitImg(SHOES[cur], 1600, boxAr);
+      fImg.style.position = 'absolute';
+      flyer.appendChild(fImg);
+      document.body.appendChild(flyer);
+
+      const sx = wrapRect.left, sy = wrapRect.top;
+      const ex = keyRect.left + keyRect.width / 2 - wrapRect.width / 2;
+      const ey = keyRect.top + keyRect.height / 2 - wrapRect.height / 2;
+      const cx = (sx + ex) / 2 + (ex - sx) * 0.1;
+      const cy = Math.min(sy, ey) - 160;
+
+      const frames = [];
+      for (let i = 0; i <= 16; i++) {
+        const t = i / 16, it = 1 - t;
+        const bx = it * it * sx + 2 * it * t * cx + t * t * ex;
+        const by = it * it * sy + 2 * it * t * cy + t * t * ey;
+        frames.push({
+          transform: `translate(${bx - sx}px, ${by - sy}px) scale(${1 - 0.9 * t}) rotate(${-18 * t}deg)`,
+          opacity: t > 0.92 ? 0 : 1
+        });
+      }
+      flyer.animate(frames, { duration: 950, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards' }).onfinish = () => {
+        flyer.remove();
+        bagCount++;
+        badge.textContent = bagCount;
+        badge.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], {
+          duration: 480, easing: 'ease-out', fill: 'forwards'
+        });
+        bagKey.animate([
+          { transform: 'scale(1,1)' },
+          { transform: 'scale(1.28,0.8)' },
+          { transform: 'scale(0.9,1.1)' },
+          { transform: 'scale(1,1)' }
+        ], { duration: 520, easing: 'ease-out' });
+
+        const startSub = subVal;
+        const endSub = Math.min(150, subVal + 140);
+        subVal = endSub;
+        barFill.style.width = '100%';
+        shipTxt.textContent = 'you ship free';
+        const t0 = performance.now();
+        function countUp(now) {
+          const p = Math.min(1, (now - t0) / 900);
+          const e = 1 - Math.pow(1 - p, 3);
+          shipSub.textContent = '$' + Math.round(startSub + (endSub - startSub) * e);
+          if (p < 1) requestAnimationFrame(countUp);
+        }
+        requestAnimationFrame(countUp);
+      };
+    }
+    document.getElementById('bagBtn').addEventListener('click', () => { stopAuto(); addToBag(); });
+
+    // Parallax + float
+    let txm = 0, tym = 0, mx = 0, my = 0;
+    const fine = matchMedia('(pointer: fine)').matches;
+    if (fine && !reduced) {
+      window.addEventListener('pointermove', e => {
+        txm = (e.clientX / innerWidth) * 2 - 1;
+        tym = (e.clientY / innerHeight) * 2 - 1;
+      });
+      window.addEventListener('pointerleave', () => { txm = 0; tym = 0; });
+    }
+    const pxEls = [...document.querySelectorAll('.px')];
+    function loop(now) {
+      mx += (txm - mx) * 0.07;
+      my += (tym - my) * 0.07;
+      const u = Math.min(innerWidth / 1440, innerHeight / 900);
+      const small = isSmall();
+      if (!small && !reduced) {
+        for (const el of pxEls) {
+          const d = +el.dataset.d;
+          el.style.translate = `${-mx * d * u}px ${-my * d * 0.6 * u}px`;
+        }
+      } else {
+        for (const el of pxEls) el.style.translate = '';
+      }
+      const bob = introDone && !reduced ? Math.sin((now / 1000) * (2 * Math.PI / 4.2)) : 0;
+      if (!reduced) {
+        shoeFloat.style.transform = `translate3d(${mx * 8 * u}px, ${bob * -7 * u}px, 0) rotateY(${mx * 9}deg) rotateX(${-my * 5}deg)`;
+        shadow.style.scale = `${1 + bob * 0.05} 1`;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    // Boot & Intro
+    function runIntro() {
+      setTheme(SHOES[cur].theme);
+      setAvatar(SHOES[cur]);
+      refEm = measureEm('Aero Drift');
+      buildGiant(SHOES[cur].name);
+      positionSelector(cur, false);
+      requestAnimationFrame(() => document.documentElement.classList.remove('notr'));
+      stage.classList.remove('pre');
+
+      if (reduced) { introDone = true; return; }
+
+      giant.querySelectorAll('.ch').forEach((ch, k) => {
+        ch.animate([{ transform: 'translateY(105%)' }, { transform: 'translateY(0)' }], {
+          duration: 1000, delay: 120 + k * 45, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards'
+        });
+      });
+
+      document.getElementById('shoeWrap').animate([
+        { opacity: 0, transform: 'translate(-50%, -50%) translateY(-14%) scale(.94) rotate(-4deg)' },
+        { opacity: 1, offset: 0.35 },
+        { transform: 'translate(-50%, -50%) translateY(1.2%) scale(1.005) rotate(.4deg)', offset: 0.72 },
+        { opacity: 1, transform: 'translate(-50%, -50%)' }
+      ], { duration: 1500, delay: 380, easing: 'cubic-bezier(.33,1,.68,1)', fill: 'backwards' });
+
+      shadow.animate([{ opacity: 0, transform: 'translate(-50%, -50%) scale(.5,.6)' }, { opacity: 1, transform: 'translate(-50%, -50%) scale(1,1)' }], {
+        duration: 1300, delay: 520, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards'
+      });
+
+      const fadeUp = (sel, delay, dist = 14) => {
+        document.querySelectorAll(sel).forEach((el, k) => {
+          el.animate([
+            { opacity: 0, transform: `translateY(calc(${dist} * var(--u)))` },
+            { opacity: 1, transform: 'translateY(0)' }
+          ], { duration: 800, delay: typeof delay === 'function' ? delay(k) : delay, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+        });
+      };
+      fadeUp('.acct', 650);
+      fadeUp('.prodTitle', 720);
+      fadeUp('.headRow, .featRow', k => 800 + k * 90, 12);
+      fadeUp('.desc', 1000);
+      fadeUp('.ship', 1080);
+      fadeUp('.act', k => 1120 + k * 70, 10);
+
+      document.querySelectorAll('.arr, .thumb').forEach((el, k) => {
+        const isSel = el.classList.contains('sel');
+        const lift = isSel ? (isSmall() ? -17 : -31) : 0;
+        el.animate([
+          { opacity: 0, transform: `translateY(calc(${lift} * var(--u))) scale(.55)` },
+          { opacity: 1, transform: `translateY(calc(${lift} * var(--u))) scale(1)` }
+        ], { duration: 700, delay: 760 + k * 55, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' });
+      });
+
+      pill.animate([
+        { opacity: 0, clipPath: 'inset(60% 0 0 0 round 999px)' },
+        { opacity: 1, clipPath: 'inset(0 round 999px)' }
+      ], { duration: 700, delay: 980, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }).onfinish = () => {
+        introDone = true;
+        startAuto();
+      };
+    }
+
+    let booted = false;
+    function boot() { if (!booted) { booted = true; runIntro(); requestAnimationFrame(loop); } }
+    Promise.all([document.fonts.ready]).then(() => setTimeout(boot, 200));
+    setTimeout(boot, 2500);
+    window.addEventListener('resize', () => { positionSelector(cur, false); if (refEm) buildGiant(SHOES[cur].name); });
+  </script>
+</body>
+</html>

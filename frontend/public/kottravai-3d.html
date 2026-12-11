@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en" class="notr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#EC8961" />
+  <title>Nativity Set — Kottravai 3D</title>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <style>
+    @font-face {
+      font-family: 'SG';
+      font-style: normal;
+      font-weight: 400 900;
+      font-display: block;
+      src: url('https://fonts.gstatic.com/s/schibstedgrotesk/v7/Jqz55SSPQuCQF3t8uOwiUL-taUTtap9Gayo.woff2') format('woff2');
+    }
+
+    @property --bgA { syntax: '<color>'; inherits: true; initial-value: #EC8961; }
+    @property --bgB { syntax: '<color>'; inherits: true; initial-value: #FBCDAA; }
+    @property --bgDeep { syntax: '<color>'; inherits: true; initial-value: #CD5C34; }
+    @property --glow { syntax: '<color>'; inherits: true; initial-value: #FFE2C8; }
+    @property --ink { syntax: '<color>'; inherits: true; initial-value: #2A1A14; }
+    @property --sub { syntax: '<color>'; inherits: true; initial-value: #5A3426; }
+    @property --esp { syntax: '<color>'; inherits: true; initial-value: #3A1D0E; }
+    @property --gold { syntax: '<color>'; inherits: true; initial-value: #F6A35C; }
+    @property --burnt { syntax: '<color>'; inherits: true; initial-value: #C2461A; }
+    @property --tip { syntax: '<color>'; inherits: true; initial-value: #FF8A3C; }
+    @property --pale { syntax: '<color>'; inherits: true; initial-value: #FCE4D4; }
+    @property --sh { syntax: '<color>'; inherits: true; initial-value: #78280E; }
+    @property --disc { syntax: '<color>'; inherits: true; initial-value: #F4E9E2; }
+    @property --keyInk { syntax: '<color>'; inherits: true; initial-value: #2A1A14; }
+
+    :root {
+      transition:
+        --bgA 1.1s cubic-bezier(.45,0,.25,1),
+        --bgB 1.1s cubic-bezier(.45,0,.25,1),
+        --bgDeep 1.1s cubic-bezier(.45,0,.25,1),
+        --glow 1.1s cubic-bezier(.45,0,.25,1),
+        --ink 1.1s cubic-bezier(.45,0,.25,1),
+        --sub 1.1s cubic-bezier(.45,0,.25,1),
+        --esp 1.1s cubic-bezier(.45,0,.25,1),
+        --gold 1.1s cubic-bezier(.45,0,.25,1),
+        --burnt 1.1s cubic-bezier(.45,0,.25,1),
+        --tip 1.1s cubic-bezier(.45,0,.25,1),
+        --pale 1.1s cubic-bezier(.45,0,.25,1),
+        --sh 1.1s cubic-bezier(.45,0,.25,1),
+        --disc 1.1s cubic-bezier(.45,0,.25,1),
+        --keyInk 1.1s cubic-bezier(.45,0,.25,1);
+    }
+    :root.notr { transition: none !important; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'SG', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      color: var(--ink);
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 1fr auto;
+      padding: clamp(14px, 2.2vh, 26px) clamp(18px, 3vw, 44px);
+      gap: 12px;
+      background:
+        radial-gradient(60% 38% at 50% 0%, color-mix(in srgb, var(--bgDeep) 28%, transparent), transparent 70%),
+        radial-gradient(75% 22% at 50% 60%, color-mix(in srgb, var(--glow) 55%, transparent), transparent 75%),
+        linear-gradient(180deg, var(--bgA) 0%, var(--bgB) 55%, color-mix(in oklab, var(--bgA) 85%, var(--bgDeep)) 100%);
+    }
+
+    /* Top HUD */
+    .topBar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      z-index: 10;
+    }
+    .acct {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: color-mix(in srgb, #fff 78%, transparent);
+      backdrop-filter: blur(8px);
+      padding: 8px 14px;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px color-mix(in srgb, var(--sh) 12%, transparent);
+    }
+    .acctAvatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid #fff;
+      background: var(--disc);
+      flex-shrink: 0;
+    }
+    .acctAvatar img { width: 100%; height: 100%; object-fit: cover; }
+    .ptsLbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sub); }
+    .ptsVal { font-size: 16px; font-weight: 800; color: var(--keyInk); }
+    .goldPill {
+      background: var(--esp);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .prod {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      text-align: right;
+    }
+    .prodTitle {
+      font-size: clamp(20px, 2.4vw, 32px);
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      color: var(--pale);
+      line-height: 1;
+    }
+    .prodHead {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: color-mix(in srgb, #fff 82%, transparent);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px;
+      border-radius: 12px;
+    }
+    .pNumBadge {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--gold);
+      background: var(--esp);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .mName { font-size: 16px; font-weight: 800; color: var(--keyInk); line-height: 1.1; }
+    .mSub { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--sub); text-transform: uppercase; }
+    .featList {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .featChip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: color-mix(in srgb, #fff 82%, transparent);
+      color: var(--keyInk);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--sh) 10%, transparent);
+    }
+
+    /* Center Hero */
+    .hero {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 0;
+    }
+    .giant {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(44px, 9vw, 132px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: color-mix(in srgb, #fff 82%, transparent);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .giant .w { display: inline-flex; overflow: hidden; }
+    .giant .ch { display: inline-block; will-change: transform; }
+    .giant .gap { width: 0.25em; flex-shrink: 0; }
+
+    .craftWrap {
+      position: relative;
+      width: min(360px, 44vh);
+      height: min(360px, 44vh);
+      z-index: 2;
+      cursor: grab;
+    }
+    .craftWrap:active { cursor: grabbing; }
+    #threeCanvas { width: 100%; height: 100%; display: block; }
+    .shadow {
+      position: absolute;
+      bottom: 4%;
+      width: min(300px, 36vw);
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, color-mix(in srgb, var(--sh) 36%, transparent) 0%, transparent 72%);
+      filter: blur(4px);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Bottom Controls */
+    .bottomArea {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 10;
+    }
+    .sel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .arr {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 0;
+      background: #fff;
+      color: var(--keyInk);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--sh) 16%, transparent);
+      transition: transform 0.25s ease;
+    }
+    .arr:hover { transform: scale(1.1); }
+    .arr svg { width: 16px; height: 16px; }
+    .track {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow-x: auto;
+      max-width: 100%;
+      padding: 18px 14px 12px;
+      scrollbar-width: none;
+    }
+    .track::-webkit-scrollbar { display: none; }
+    .thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      background: var(--disc);
+      padding: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--sh) 16%, transparent);
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .thumb:hover { transform: translateY(-4px) scale(1.06); }
+    .thumb.sel {
+      transform: translateY(-8px) scale(1.12);
+      border-color: var(--esp);
+      box-shadow: 0 8px 20px color-mix(in srgb, var(--sh) 28%, transparent);
+    }
+
+    .footerBar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .desc {
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.35;
+      max-width: 340px;
+    }
+    .ship {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .bar {
+      position: relative;
+      width: 190px;
+      height: 30px;
+      border-radius: 999px;
+      background: #fff;
+      padding: 3px;
+      box-shadow: 0 3px 10px color-mix(in srgb, var(--sh) 14%, transparent);
+    }
+    .barFill {
+      height: 100%;
+      width: 78%;
+      border-radius: 999px;
+      background: var(--esp);
+      transition: width 0.8s cubic-bezier(.22,1,.36,1);
+    }
+    .barTxt {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .shipLbl { font-size: 13px; font-weight: 700; }
+
+    .actRow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .act {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 0;
+      background: #fff;
+      color: var(--keyInk);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--sh) 14%, transparent);
+      transition: transform 0.25s ease;
+    }
+    .act:hover { transform: translateY(-2px); }
+    .actKey {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--esp);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .actPrimary {
+      background: var(--esp);
+      color: #fff;
+    }
+    .actPrimary .actKey {
+      background: var(--gold);
+      color: var(--esp);
+    }
+    .badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--burnt);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      transform: scale(0);
+    }
+
+    @media (max-width: 768px) {
+      body { overflow: auto; }
+      .stage { position: relative; min-height: 100svh; }
+      .topBar { flex-direction: column; align-items: stretch; }
+      .prod { align-items: flex-start; text-align: left; }
+      .featList { justify-content: flex-start; }
+      .footerBar { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <header class="topBar">
+      <div class="acct">
+        <div class="acctAvatar"><img id="avatarImg" src="" alt="Active craft" /></div>
+        <div>
+          <div class="ptsLbl">Artisan Impact</div>
+          <div class="ptsVal">1,480 hrs</div>
+        </div>
+        <div class="goldPill">ASSURED</div>
+      </div>
+
+      <div class="prod">
+        <div class="prodTitle">KOTTRAVAI</div>
+        <div class="prodHead">
+          <span class="pNumBadge" id="pNum">01</span>
+          <div>
+            <div class="mName" id="pName">Nativity Set</div>
+            <div class="mSub" id="pSub">TENKASI · COCONUT SHELL</div>
+          </div>
+        </div>
+        <div class="featList">
+          <span class="featChip">🌿 100% Natural · Zero Plastic</span>
+          <span class="featChip">👩🏽‍🌾 Women-Led Hub · Fair Wages</span>
+          <span class="featChip">✨ Hand-Polished · Kottravai ERP</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="giant" id="giant"></div>
+      <div class="shadow" id="shadow"></div>
+      <div class="craftWrap" id="craftWrap" title="Drag to rotate 3D object">
+        <canvas id="threeCanvas"></canvas>
+      </div>
+    </section>
+
+    <footer class="bottomArea">
+      <div class="sel">
+        <button class="arr" id="prevBtn" aria-label="Previous craft">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+        </button>
+        <div class="track" id="track"></div>
+        <button class="arr" id="nextBtn" aria-label="Next craft">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+        </button>
+      </div>
+
+      <div class="footerBar">
+        <p class="desc">
+          Handcrafted by rural women artisans in Tamil Nadu. Sustainable, biodegradable &amp; tracked via Kottravai ERP.
+        </p>
+
+        <div class="ship">
+          <div class="bar">
+            <div class="barFill" id="barFill" style="width: 100%"></div>
+            <div class="barTxt"><span id="shipSub">Free shipping on ₹999+</span></div>
+          </div>
+        </div>
+
+        <div class="actRow">
+          <a class="act" href="/shop" aria-label="Back to Shop">
+            <span>← Back to Shop</span>
+          </a>
+          <button class="act" type="button" id="wishBtn" aria-label="Add to Wishlist">
+            <span>♡ Wishlist</span>
+          </button>
+          <button class="act actPrimary" id="bagBtn" type="button" aria-label="Add to bag">
+            <span class="actKey" id="bagKey">🛍<span class="badge" id="badge">0</span></span>
+            <span id="priceLbl">Add to bag · ₹600</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const THEMES = {
+      Ember:     { bgA:'#EC8961', bgB:'#FBCDAA', bgDeep:'#CD5C34', glow:'#FFE2C8', ink:'#2A1A14', sub:'#5A3426', esp:'#3A1D0E', gold:'#F6A35C', burnt:'#C2461A', tip:'#FF8A3C', pale:'#FCE4D4', sh:'#78280E', disc:'#F4E9E2', keyInk:'#2A1A14' },
+      Glacier:   { bgA:'#9AA8BD', bgB:'#E2E8F1', bgDeep:'#6F7F99', glow:'#F2F6FB', ink:'#1E2A44', sub:'#3E4E6A', esp:'#1E2A44', gold:'#A9C3E6', burnt:'#5E7690', tip:'#7FA6D6', pale:'#EEF2F8', sh:'#1E2A44', disc:'#EAF0F7', keyInk:'#1E2A44' },
+      Olive:     { bgA:'#BFAF78', bgB:'#EFE6C6', bgDeep:'#9A8A50', glow:'#FBF6E2', ink:'#33300F', sub:'#57532A', esp:'#33300F', gold:'#D9D08A', burnt:'#5F6A2E', tip:'#A3B04E', pale:'#F8F3DE', sh:'#3D3510', disc:'#F3EEDB', keyInk:'#33300F' },
+      Sandstone: { bgA:'#D2A47A', bgB:'#F4DEC4', bgDeep:'#B07E52', glow:'#FFF0DE', ink:'#3B2416', sub:'#6A4630', esp:'#3B2416', gold:'#E8BE8C', burnt:'#7A4A2A', tip:'#C98A55', pale:'#FBEBDA', sh:'#5A3418', disc:'#F6ECE2', keyInk:'#3B2416' },
+      Coral:     { bgA:'#E9705F', bgB:'#FCCBC0', bgDeep:'#C94A3C', glow:'#FFE4DC', ink:'#4A1410', sub:'#7A2C24', esp:'#4A1410', gold:'#FF9C88', burnt:'#B8322A', tip:'#FF6F5B', pale:'#FDE3DC', sh:'#7A1E14', disc:'#FAEAE6', keyInk:'#4A1410' },
+      Aqua:      { bgA:'#7DB4D6', bgB:'#DDEFF8', bgDeep:'#4C8DB8', glow:'#F0FAFF', ink:'#12304A', sub:'#2D5470', esp:'#12304A', gold:'#6FE0DE', burnt:'#1E6E74', tip:'#3CC1C0', pale:'#EAF6FC', sh:'#12304A', disc:'#E6F4FA', keyInk:'#12304A' },
+      Navy:      { bgA:'#22305E', bgB:'#3E5191', bgDeep:'#141D3E', glow:'#5468A8', ink:'#F4EFE2', sub:'#B9C0D8', esp:'#1D2C5A', gold:'#F4C430', burnt:'#F4C430', tip:'#F4C430', pale:'#F4D35E', sh:'#05091A', disc:'#E9ECF4', keyInk:'#1D2C5A' },
+      Lavender:  { bgA:'#AA97DD', bgB:'#E8DFF8', bgDeep:'#8670C4', glow:'#F6F1FF', ink:'#2A1E52', sub:'#4C3E7A', esp:'#2A1E52', gold:'#C9B8F2', burnt:'#6A4FB8', tip:'#9A80E0', pale:'#F1ECFC', sh:'#2A1E52', disc:'#F1ECFA', keyInk:'#2A1E52' }
+    };
+
+    const PRODUCTS = [
+      { id:'01', theme:'Ember',     name:'Nativity Set',  sub:'TENKASI · COCONUT SHELL', price:600,   img:'https://itqdnbwbbhyaapquxlqs.supabase.co/storage/v1/object/public/products/products/rriij943th8-1772637703492.png' },
+      { id:'02', theme:'Coral',     name:'Shell Planter', sub:'TENKASI · HOME & GARDEN', price:250,   img:'https://itqdnbwbbhyaapquxlqs.supabase.co/storage/v1/object/public/products/products/fmgdv3264zu-1772640046533.JPG' },
+      { id:'03', theme:'Navy',      name:'Phone Stand',   sub:'TENKASI · DESK CRAFT',    price:225,   img:'https://itqdnbwbbhyaapquxlqs.supabase.co/storage/v1/object/public/products/products/vnvvdjltl9h-1772631672712.png' },
+      { id:'04', theme:'Olive',     name:'Bird House',    sub:'TENKASI · GARDEN NEST',   price:600,   img:'https://itqdnbwbbhyaapquxlqs.supabase.co/storage/v1/object/public/products/products/1mqdqflurgk-1772638733061.JPG' },
+      { id:'05', theme:'Sandstone', name:'Wine Cups',     sub:'TENKASI · GOBLET SET',    price:375,   img:'https://itqdnbwbbhyaapquxlqs.supabase.co/storage/v1/object/public/products/products/1l0xcb5i60n-1772640644719.png' },
+      { id:'06', theme:'Aqua',      name:'Tea Cup',       sub:'TENKASI · COCONUT CUP',   price:174.5, img:'https://itqdnbwbbhyaapquxlqs.supabase.co/storage/v1/object/public/products/products/wv574b7bv6-1772613677461.png' },
+      { id:'07', theme:'Glacier',   name:'Blue Pendant',  sub:'MADURAI · TERRACOTTA',    price:572,   img:'https://itqdnbwbbhyaapquxlqs.supabase.co/storage/v1/object/public/products/products/22jn2bddb92-1778154030619-output_2_1x1_800kb.webp' },
+      { id:'08', theme:'Lavender',  name:'Shell Boats',   sub:'TENKASI · SET OF 10',     price:175,   img:'https://itqdnbwbbhyaapquxlqs.supabase.co/storage/v1/object/public/products/products/dcsom03wbwv-1774788083135-Gemini_Generated_Image_9hed9k9hed9k9hed.webp' }
+    ];
+
+    const track = document.getElementById('track');
+    const giant = document.getElementById('giant');
+    const avatarImg = document.getElementById('avatarImg');
+    const pNum = document.getElementById('pNum');
+    const pName = document.getElementById('pName');
+    const pSub = document.getElementById('pSub');
+    const priceLbl = document.getElementById('priceLbl');
+
+    const thumbEls = PRODUCTS.map((p, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'thumb' + (i === 0 ? ' sel' : '');
+      b.setAttribute('aria-label', p.name);
+      b.innerHTML = `<img src="${p.img}" alt="${p.name}" />`;
+      b.addEventListener('click', () => { stopAuto(); go(i); });
+      track.appendChild(b);
+      return b;
+    });
+
+    function setTheme(name) {
+      const t = THEMES[name];
+      for (const [k, v] of Object.entries(t)) {
+        document.documentElement.style.setProperty('--' + k, v);
+      }
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', t.bgA);
+    }
+
+    function buildGiant(text) {
+      giant.innerHTML = '';
+      const [w1, w2] = text.split(' ');
+      [w1, w2].forEach((word, wi) => {
+        if (!word) return;
+        if (wi === 1) {
+          const g = document.createElement('span');
+          g.className = 'gap';
+          giant.appendChild(g);
+        }
+        const w = document.createElement('span');
+        w.className = 'w';
+        for (const c of word) {
+          const ch = document.createElement('span');
+          ch.className = 'ch';
+          ch.textContent = c;
+          w.appendChild(ch);
+        }
+        giant.appendChild(w);
+      });
+    }
+
+    // Three.js 3D Object Renderer
+    const canvas = document.getElementById('threeCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+    camera.position.set(0, 0.5, 5.4);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.95));
+    const keyLight = new THREE.DirectionalLight(0xfff5e6, 1.8);
+    keyLight.position.set(4, 6, 5);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0xffb6e6, 0.9);
+    rimLight.position.set(-4, 2, -3);
+    scene.add(rimLight);
+
+    const objGroup = new THREE.Group();
+    scene.add(objGroup);
+
+    function build3DObject(idx) {
+      while (objGroup.children.length) objGroup.remove(objGroup.children[0]);
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x5c3317, roughness: 0.42, metalness: 0.08 });
+      const innerMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.35, metalness: 0.05 });
+      const clayMat = new THREE.MeshStandardMaterial({ color: 0x1e5c8a, roughness: 0.38, metalness: 0.15 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.25, metalness: 0.8 });
+
+      if (idx === 0 || idx === 4 || idx === 5) {
+        const pts = [
+          new THREE.Vector2(0.01, -0.7),
+          new THREE.Vector2(0.45, -0.68),
+          new THREE.Vector2(1.05, -0.2),
+          new THREE.Vector2(1.25, 0.55),
+          new THREE.Vector2(1.15, 0.58),
+          new THREE.Vector2(0.95, -0.15),
+          new THREE.Vector2(0.01, -0.52)
+        ];
+        objGroup.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 48), woodMat));
+        if (idx === 4) {
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.9, 24), woodMat);
+          stem.position.y = -1.1;
+          const base = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.12, 32), innerMat);
+          base.position.y = -1.55;
+          objGroup.add(stem, base);
+        }
+      } else if (idx === 1) {
+        const pot = new THREE.Mesh(new THREE.SphereGeometry(1.05, 32, 24, 0, Math.PI * 2, Math.PI * 0.35, Math.PI * 0.65), woodMat);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.06, 16, 48), innerMat);
+        rim.rotation.x = Math.PI / 2;
+        rim.position.y = 0.42;
+        objGroup.add(pot, rim);
+      } else if (idx === 2) {
+        const base = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.22, 1.1), woodMat);
+        base.position.y = -0.6;
+        const back = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.5, 0.22), innerMat);
+        back.position.set(0, 0.1, -0.25);
+        back.rotation.x = -0.25;
+        objGroup.add(base, back);
+      } else if (idx === 3) {
+        const body = new THREE.Mesh(new THREE.SphereGeometry(1.0, 32, 24), woodMat);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(1.2, 0.7, 32), innerMat);
+        roof.position.y = 0.95;
+        const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.3, 24), new THREE.MeshStandardMaterial({ color: 0x1a0e07 }));
+        hole.rotation.x = Math.PI / 2;
+        hole.position.set(0, 0.1, 0.9);
+        objGroup.add(body, roof, hole);
+      } else if (idx === 6) {
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.24, 40), clayMat);
+        disc.rotation.x = Math.PI / 2;
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.08, 0.08, 16, 48), goldMat);
+        const bead = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 24), goldMat);
+        bead.position.y = 1.25;
+        objGroup.add(disc, ring, bead);
+      } else {
+        const boat = new THREE.Mesh(new THREE.SphereGeometry(1.2, 32, 24, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), woodMat);
+        boat.scale.set(1.45, 0.75, 0.75);
+        objGroup.add(boat);
+      }
+    }
+
+    function resizeThree() {
+      const wrap = document.getElementById('craftWrap');
+      const w = wrap.clientWidth || 320;
+      const h = wrap.clientHeight || 320;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resizeThree);
+
+    let cur = 0;
+    function go(next) {
+      if (next < 0 || next >= PRODUCTS.length || next === cur) return;
+      thumbEls[cur].classList.remove('sel');
+      cur = next;
+      const p = PRODUCTS[cur];
+      thumbEls[cur].classList.add('sel');
+      thumbEls[cur].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+
+      setTheme(p.theme);
+      avatarImg.src = p.img;
+      pNum.textContent = p.id;
+      pName.textContent = p.name;
+      pSub.textContent = p.sub;
+      priceLbl.textContent = `Add to bag · ₹${p.price}`;
+      document.title = `${p.name} — Kottravai 3D`;
+
+      buildGiant(p.name);
+      giant.querySelectorAll('.ch').forEach((ch, idx) => {
+        ch.animate([{ transform: 'translateY(105%)' }, { transform: 'translateY(0)' }], {
+          duration: 600, delay: idx * 24, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both'
+        });
+      });
+      build3DObject(cur);
+    }
+
+    let autoTimer = null, autoStopped = false;
+    function startAuto() {
+      if (!autoStopped) autoTimer = setInterval(() => go((cur + 1) % PRODUCTS.length), 4500);
+    }
+    function stopAuto() {
+      autoStopped = true;
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => { stopAuto(); go((cur - 1 + PRODUCTS.length) % PRODUCTS.length); });
+    document.getElementById('nextBtn').addEventListener('click', () => { stopAuto(); go((cur + 1) % PRODUCTS.length); });
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') { stopAuto(); go((cur - 1 + PRODUCTS.length) % PRODUCTS.length); }
+      else if (e.key === 'ArrowRight') { stopAuto(); go((cur + 1) % PRODUCTS.length); }
+      else if (e.key.toLowerCase() === 'b') { stopAuto(); addToBag(); }
+    });
+
+    let bagCount = 0, subVal = 799;
+    const badge = document.getElementById('badge');
+    const barFill = document.getElementById('barFill');
+    const shipSub = document.getElementById('shipSub');
+    const shipTxt = document.getElementById('shipTxt');
+    function addToBag() {
+      bagCount++;
+      badge.textContent = bagCount;
+      badge.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out', fill: 'forwards' });
+      subVal = Math.min(999, subVal + PRODUCTS[cur].price);
+      shipSub.textContent = '₹' + Math.round(subVal);
+      barFill.style.width = '100%';
+      shipTxt.textContent = 'you ship free';
+    }
+    document.getElementById('bagBtn').addEventListener('click', () => { stopAuto(); addToBag(); });
+
+    // Drag to spin 3D object
+    let dragSpinY = 0, dragSpinX = 0, isDragging = false, lastDragX = 0, lastDragY = 0;
+    const craftWrap = document.getElementById('craftWrap');
+    craftWrap.addEventListener('pointerdown', e => { isDragging = true; lastDragX = e.clientX; lastDragY = e.clientY; stopAuto(); });
+    window.addEventListener('pointerup', () => { isDragging = false; });
+    window.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      dragSpinY += (e.clientX - lastDragX) * 0.015;
+      dragSpinX = Math.max(-0.6, Math.min(0.6, dragSpinX + (e.clientY - lastDragY) * 0.01));
+      lastDragX = e.clientX;
+      lastDragY = e.clientY;
+    });
+
+    function animate(now) {
+      const autoSpin = !isDragging ? (now / 1000) * 0.75 : 0;
+      objGroup.rotation.y = autoSpin + dragSpinY;
+      objGroup.rotation.x = 0.25 + dragSpinX;
+      objGroup.position.y = Math.sin(now / 700) * 0.07;
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+
+    // Boot
+    setTheme(PRODUCTS[0].theme);
+    avatarImg.src = PRODUCTS[0].img;
+    buildGiant(PRODUCTS[0].name);
+    build3DObject(0);
+    resizeThree();
+    requestAnimationFrame(() => document.documentElement.classList.remove('notr'));
+    requestAnimationFrame(animate);
+    startAuto();
+  </script>
+</body>
+</html>
